@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Hohlmasse umrechnen</title>
+<meta name="claude:search" content="Lern-App zum Umrechnen von Hohlmassen (l, dl, cl, ml) mit 13 aufbauenden Levels. Kinder lösen eine Aufgabe pro Bildschirm mit grossen Zifferntasten, unterstützt von Messbecher, Beispiel und farbiger Stellenwerttafel. Ruhige Rückmeldung auf dem Bildschirm, ohne Ton und ohne Zeitdruck.">
+<style>
+:root{
+  --text:#1d1d1b; --navy:#2E3A87; --blau:#1B75BB; --hell:#E3F4FC;
+  --l:#CFE8FA; --dl:#D7F0D3; --cl:#FCE3C4; --ml:#EADCF5;
+  --l2:#EEF7FD; --dl2:#F0FAEE; --cl2:#FEF4E7; --ml2:#F8F2FC;
+  --gut:#1E7A34; --gutHell:#E3F5E6; --nochnicht:#A34A00; --nochnichtHell:#FDEBD9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;color:var(--text)}
+body{font-family:Verdana,"Trebuchet MS",Tahoma,sans-serif;font-size:22px;line-height:1.35;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.versteckt{display:none!important}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Start */
+#start{max-width:1000px;margin:0 auto;padding:28px 24px 40px}
+#start h1{font-size:34px;font-weight:normal;margin:0 0 4px}
+#start .unter{font-size:19px;color:#444;margin:0 0 22px}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.levelBtn{min-height:118px;border:2px solid var(--navy);border-radius:18px;background:#fff;padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.levelBtn:active{background:var(--hell)}
+.levelBtn .nr{font-size:30px;font-weight:bold;color:var(--blau)}
+.levelBtn .ti{font-size:17px;line-height:1.3}
+.phase{grid-column:1/-1;font-size:18px;color:#444;margin-top:8px;border-bottom:2px solid var(--hell);padding-bottom:4px}
+
+/* Aufgabe */
+#aufgabe{min-height:100%;display:flex;flex-direction:column}
+.kopf{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:2px solid var(--hell)}
+.zurueck{border:2px solid var(--navy);background:#fff;border-radius:14px;padding:8px 16px;font-size:18px;min-height:48px}
+.kopf .info{font-size:18px;color:#444}
+.punkte{display:flex;gap:8px;margin-left:auto}
+.punkte span{width:16px;height:16px;border-radius:50%;border:2px solid var(--navy)}
+.punkte span.fertig{background:var(--navy)}
+.punkte span.jetzt{background:var(--hell)}
+.haupt{flex:1;display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;justify-content:center;gap:20px 24px;padding:20px 20px 28px}
+.links{display:flex;flex-direction:column;align-items:center;gap:8px;width:230px}
+.bechers{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:4px;max-width:230px}
+.becherText{font-size:16px;color:#444}
+.mitte{display:flex;flex-direction:column;gap:16px;flex:1 1 420px;max-width:540px;min-width:0}
+.beispiel{background:#F3F3F3;border-radius:16px;padding:12px 18px;font-size:20px}
+.beispiel b{white-space:nowrap}
+.frage{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;font-size:36px;font-weight:bold;color:var(--navy);padding:10px 0}
+.antwort{min-width:140px;height:72px;border:3px solid var(--navy);border-radius:14px;display:flex;align-items:center;justify-content:center;padding:0 12px;background:#fff;color:var(--text)}
+.antwort.leer::after{content:"?";color:#9AA3C7}
+.antwort.richtig{border-color:var(--gut);background:var(--gutHell)}
+.antwort.falsch{border-color:var(--nochnicht);background:var(--nochnichtHell);animation:wackeln .35s}
+@keyframes wackeln{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tafelBox{display:flex;flex-direction:column;align-items:center;gap:8px}
+.tafel{border-collapse:collapse;text-align:center}
+.tafel th{border:2px solid var(--text);width:76px;height:40px;font-size:24px}
+.tafel td{border:2px solid var(--text);height:66px;font-size:38px;font-weight:bold}
+.tafel .grau{color:#8A8A8A}
+.tafel th.ziel{outline:5px solid var(--navy);outline-offset:-1px}
+.tafelHinweis{font-size:19px;text-align:center}
+.meldung{min-height:56px;border-radius:14px;padding:12px 18px;font-size:22px;display:flex;align-items:center;gap:12px}
+.meldung.gut{background:var(--gutHell);color:var(--gut)}
+.meldung.nochnicht{background:var(--nochnichtHell);color:var(--nochnicht)}
+.meldung.hilfe{background:var(--hell);color:var(--navy)}
+.tasten{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:280px;align-content:start}
+@media (orientation: portrait){.tasten{width:min(420px,100%)}}
+.taste{height:64px;border:2px solid var(--navy);border-radius:16px;background:#fff;font-size:34px;font-weight:bold}
+.taste:active{background:var(--hell)}
+.taste:disabled{opacity:.35}
+.taste.weg{font-size:20px}
+.pruefen,.weiter{grid-column:1/-1;height:68px;border-radius:16px;border:none;font-size:26px;font-weight:bold;color:#fff;background:var(--navy)}
+.weiter{background:var(--gut)}
+.pruefen:disabled{opacity:.35}
+
+/* Fertig */
+#fertig{max-width:640px;margin:0 auto;padding:60px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px}
+#fertig h2{font-size:36px;font-weight:normal;margin:0}
+.grossBtn{width:100%;max-width:420px;height:72px;border-radius:16px;border:2px solid var(--navy);background:#fff;font-size:24px}
+.grossBtn.haupt{background:var(--navy);color:#fff;border:none}
+</style>
+</head>
+<body>
+
+<section id="start" aria-label="Levelauswahl"></section>
+<section id="aufgabe" class="versteckt" aria-label="Aufgabe"></section>
+<section id="fertig" class="versteckt" aria-label="Level geschafft"></section>
+
+<!-- ================= Logik (ohne Bildschirm, wird getestet) ================= -->
+<script id="logik">
+(function(){
+  "use strict";
+  var FAKTOR = {l:1000, dl:100, cl:10, ml:1};   // alles in Milliliter
+  var REIHE = ["l","dl","cl","ml"];
+  var AUFGABEN_PRO_LEVEL = 8;
+  var HILFE_AB = 2;                              // Hilfe nach 2x falsch
+
+  function zufall(seed){                         // kleiner, wiederholbarer Zufall
+    var a = (seed >>> 0) || 1;
+    return function(){
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function ganz(r, a, b){ return a + Math.floor(r() * (b - a + 1)); }
+  function wahl(r, arr){ return arr[Math.floor(r() * arr.length)]; }
+  function rund(x){ return Math.round(x * 1000) / 1000; }
+
+  function inEinheit(ml, einheit){ return rund(ml / FAKTOR[einheit]); }
+
+  function zahlText(n){                          // 2500 -> 2’500 ; 0.45 -> 0,45
+    n = rund(n);
+    var teile = String(n).split(".");
+    var g = teile[0];
+    if (g.length > 3) g = g.replace(/\B(?=(\d{3})+(?!\d))/g, "’");
+    return teile.length > 1 ? g + "," + teile[1] : g;
+  }
+  function leseEingabe(text){                    // "2,5" -> 2.5 ; ungueltig -> NaN
+    if (typeof text !== "string") return NaN;
+    var t = text.replace(/[’']/g, "").trim();
+    if (!/^\d+(,\d+)?$/.test(t)) return NaN;
+    return Number(t.replace(",", "."));
+  }
+  function erlaubteTaste(aktuell, taste){        // was die Zifferntasten erlauben
+    if (taste === ",") return aktuell.length > 0 && aktuell.indexOf(",") < 0;
+    if (!/^\d$/.test(taste)) return false;
+    if (aktuell.length >= 7) return false;
+    if (aktuell === "0" && taste !== ",") return false;   // keine "05"
+    return true;
+  }
+  function istRichtig(text, aufgabe){
+    var x = leseEingabe(text);
+    return !isNaN(x) && Math.abs(x - aufgabe.loesung) < 1e-9;
+  }
+  function stellen(ml, vonEinheit){              // Ziffern fuer die Stellenwerttafel
+    var z = { l: Math.floor(ml / 1000), dl: Math.floor(ml / 100) % 10, cl: Math.floor(ml / 10) % 10, ml: ml % 10 };
+    var erste = REIHE.findIndex(function(e){ return z[e] !== 0; });
+    var letzteZiffer = -1;
+    REIHE.forEach(function(e, i){ if (z[e] !== 0) letzteZiffer = i; });
+    var letzte = Math.max(REIHE.indexOf(vonEinheit), letzteZiffer);
+    return REIHE.map(function(e, i){
+      // grau = fuehrende 0 (links) oder aufgefuellte 0 (rechts)
+      return { einheit: e, ziffer: z[e], grau: i < erste || i > letzte };
+    });
+  }
+  function mache(von, nach, ml){
+    return { von: von, nach: nach, ml: ml, wert: inEinheit(ml, von), loesung: inEinheit(ml, nach) };
+  }
+
+  // ---- Erzeuger fuer die Levels (ml-Mengen bis 9 l) ----
+  var NACHBARN = [["l","dl"],["dl","l"],["dl","cl"],["cl","dl"],["cl","ml"],["ml","cl"]];
+  var ALLE = [];
+  REIHE.forEach(function(a){ REIHE.forEach(function(b){ if (a !== b) ALLE.push([a,b]); }); });
+  function nichtZehn(r, a, b){ var k; do { k = ganz(r, a, b); } while (k % 10 === 0); return k; }
+
+  var E = {
+    lUndDl: function(r){                         // l -> dl oder dl -> l
+      return wahl(r, [true, false]) ? mache("l","dl", 1000 * ganz(r,1,9)) : mache("dl","l", 1000 * ganz(r,1,9));
+    },
+    dlClMl: function(r){                         // dl <-> cl und cl <-> ml
+      var p = wahl(r, [["dl","cl"],["cl","dl"],["cl","ml"],["ml","cl"]]);
+      return mache(p[0], p[1], (p[0] === "dl" || p[1] === "dl" ? 100 : 10) * ganz(r,1,9));
+    },
+    nachbarn: function(r){
+      var p = wahl(r, NACHBARN), grosse = Math.max(FAKTOR[p[0]], FAKTOR[p[1]]);
+      return mache(p[0], p[1], grosse * ganz(r,1,9));
+    },
+    lKlein: function(r){ return mache("l", wahl(r,["cl","ml"]), 1000 * ganz(r,1,9)); },
+    kleinGross: function(r){
+      var p = wahl(r, [["ml","l"],["ml","dl"],["cl","l"]]);
+      return mache(p[0], p[1], p[1] === "l" ? 1000 * ganz(r,1,9) : 100 * ganz(r,1,9));
+    },
+    ganzGemischt: function(r){
+      var p = wahl(r, ALLE), m = Math.max(FAKTOR[p[0]], FAKTOR[p[1]]);
+      return mache(p[0], p[1], m * ganz(r, 1, Math.min(50, Math.floor(5000 / m))));
+    },
+    lKommaDl: function(r){ return mache("l","dl", 100 * nichtZehn(r,1,49)); },
+    zuLKomma: function(r){ return mache(wahl(r,["dl","cl","ml"]), "l", 100 * nichtZehn(r,1,49)); },
+    lKommaGemischt: function(r){
+      var p = wahl(r, [["l","dl"],["l","cl"],["l","ml"],["dl","l"],["cl","l"],["ml","l"]]);
+      return mache(p[0], p[1], 100 * nichtZehn(r,1,49));
+    },
+    dlKomma: function(r){ return mache("dl", wahl(r,["cl","ml"]), 10 * nichtZehn(r,11,99)); },
+    zuDlKomma: function(r){ return mache(wahl(r,["cl","ml"]), "dl", 10 * nichtZehn(r,5,99)); },
+    kommaGemischt: function(r){ return mache.apply(null, wahl(r, ALLE).concat([10 * nichtZehn(r,5,300)])); },
+    alles: function(r){ return wahl(r, [E.ganzGemischt, E.lKommaGemischt, E.kommaGemischt])(r); }
+  };
+
+  // b = Messbecher, s = Beispiel, v = Vorlage (Stellenwerttafel)
+  var LEVELS = [
+    {nr:1,  titel:"l \u2194 dl",              phase:"Ganze Zahlen", erzeuge:E.lUndDl,       b:1,s:1,v:1},
+    {nr:2,  titel:"dl \u2194 cl \u2194 ml",     phase:"Ganze Zahlen", erzeuge:E.dlClMl,       b:1,s:1,v:1},
+    {nr:3,  titel:"Nachbarn gemischt",         phase:"Ganze Zahlen", erzeuge:E.nachbarn,     b:1,s:1,v:0},
+    {nr:4,  titel:"l \u2192 cl / ml",          phase:"Ganze Zahlen", erzeuge:E.lKlein,       b:1,s:0,v:1},
+    {nr:5,  titel:"ml / cl \u2192 l / dl",     phase:"Ganze Zahlen", erzeuge:E.kleinGross,   b:1,s:0,v:1},
+    {nr:6,  titel:"Ganze Zahlen gemischt",     phase:"Ganze Zahlen", erzeuge:E.ganzGemischt, b:1,s:0,v:0},
+    {nr:7,  titel:"l mit Komma \u2192 dl",     phase:"Komma beim Liter", erzeuge:E.lKommaDl,      b:1,s:1,v:1},
+    {nr:8,  titel:"\u2192 l mit Komma",        phase:"Komma beim Liter", erzeuge:E.zuLKomma,      b:1,s:1,v:1},
+    {nr:9,  titel:"Komma beim l gemischt",     phase:"Komma beim Liter", erzeuge:E.lKommaGemischt,b:1,s:0,v:1},
+    {nr:10, titel:"dl mit Komma \u2192 cl / ml", phase:"Komma beim Deziliter", erzeuge:E.dlKomma,    b:0,s:1,v:1},
+    {nr:11, titel:"\u2192 dl mit Komma",       phase:"Komma beim Deziliter", erzeuge:E.zuDlKomma,  b:0,s:1,v:1},
+    {nr:12, titel:"Komma gemischt",            phase:"Komma beim Deziliter", erzeuge:E.kommaGemischt, b:0,s:0,v:1},
+    {nr:13, titel:"Alles gemischt",            phase:"Profi", erzeuge:E.alles,               b:0,s:0,v:0}
+  ];
+
+  function neueRunde(levelNr, seed){
+    var level = LEVELS[levelNr - 1];
+    var r = zufall(seed);
+    var aufgaben = [], schon = {};
+    for (var i = 0; i < AUFGABEN_PRO_LEVEL; i++){
+      var a, n = 0;
+      do { a = level.erzeuge(r); n++; } while (schon[a.von + a.ml + a.nach] && n < 300);
+      schon[a.von + a.ml + a.nach] = true;
+      aufgaben.push(a);
+    }
+    aufgaben.forEach(function(a){                    // Beispiel: gleiche Richtung, andere Zahl
+      var bsp, m = 0;
+      do { bsp = level.erzeuge(r); m++; } while ((bsp.von !== a.von || bsp.nach !== a.nach || bsp.ml === a.ml) && m < 500);
+      a.beispiel = bsp;
+    });
+    return { level: level, aufgaben: aufgaben, index: 0, eingabe: "", falsch: 0, status: "offen" };
+  }
+  function aktuelleAufgabe(s){ return s.aufgaben[s.index]; }
+  function taste(s, t){
+    if (s.status === "richtig") return s;
+    var neu = Object.assign({}, s);
+    if (t === "weg") neu.eingabe = s.eingabe.slice(0, -1);
+    else if (erlaubteTaste(s.eingabe, t)) neu.eingabe = s.eingabe + t;
+    if (s.status === "falsch") neu.status = s.falsch >= HILFE_AB ? "hilfe" : "offen";
+    return neu;
+  }
+  function pruefe(s){
+    if (s.status === "richtig" || s.eingabe === "") return s;
+    var neu = Object.assign({}, s);
+    if (istRichtig(s.eingabe, aktuelleAufgabe(s))) { neu.status = "richtig"; return neu; }
+    neu.falsch = s.falsch + 1;
+    neu.status = "falsch";
+    neu.eingabe = "";
+    return neu;
+  }
+  function zeigeHilfe(s){ return s.falsch >= HILFE_AB && s.status !== "richtig"; }
+  function weiter(s){
+    if (s.status !== "richtig") return s;
+    var neu = Object.assign({}, s, { index: s.index + 1, eingabe: "", falsch: 0, status: "offen" });
+    if (neu.index >= s.aufgaben.length) neu.status = "fertig";
+    return neu;
+  }
+
+  globalThis.HM = {
+    FAKTOR: FAKTOR, REIHE: REIHE, LEVELS: LEVELS, AUFGABEN_PRO_LEVEL: AUFGABEN_PRO_LEVEL, HILFE_AB: HILFE_AB,
+    zufall: zufall, zahlText: zahlText, leseEingabe: leseEingabe, erlaubteTaste: erlaubteTaste,
+    istRichtig: istRichtig, stellen: stellen, inEinheit: inEinheit,
+    neueRunde: neueRunde, aktuelleAufgabe: aktuelleAufgabe, taste: taste, pruefe: pruefe, weiter: weiter, zeigeHilfe: zeigeHilfe
+  };
+})();
+</script>
+
+<!-- ================= Bildschirm ================= -->
+<script id="bildschirm">
+(function(){
+  "use strict";
+  var HM = globalThis.HM;
+  var FARBE = {l:"var(--l)", dl:"var(--dl)", cl:"var(--cl)", ml:"var(--ml)"};
+  var FARBE2 = {l:"var(--l2)", dl:"var(--dl2)", cl:"var(--cl2)", ml:"var(--ml2)"};
+  var zustand = null;
+  var $ = function(id){ return document.getElementById(id); };
+
+  function zeige(id){
+    ["start","aufgabe","fertig"].forEach(function(x){ $(x).classList.toggle("versteckt", x !== id); });
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- Startseite ----------
+  function baueStart(){
+    var h = '<h1>Hohlmasse umrechnen</h1><p class="unter">Wähle ein Level.</p><div class="levels">';
+    var phase = "";
+    HM.LEVELS.forEach(function(L){
+      if (L.phase !== phase){ phase = L.phase; h += '<div class="phase">' + phase + '</div>'; }
+      h += '<button class="levelBtn" data-level="' + L.nr + '"><span class="nr">' + L.nr + '</span><span class="ti">' + L.titel + '</span></button>';
+    });
+    h += '</div>';
+    $("start").innerHTML = h;
+    $("start").querySelectorAll(".levelBtn").forEach(function(b){
+      b.addEventListener("click", function(){ starteLevel(Number(b.dataset.level)); });
+    });
+  }
+
+  function starteLevel(nr){
+    zustand = HM.neueRunde(nr, (Date.now() ^ (Math.random() * 1e9)) >>> 0);
+    zeige("aufgabe");
+    baueAufgabe();
+  }
+
+  // ---------- Messbecher ----------
+  function becherSVG(fuellMl, kapMl, gross){
+    var frac = Math.max(0, Math.min(1, fuellMl / kapMl));
+    var h = 120 * frac;
+    var w = gross ? 150 : 70, hh = gross ? 188 : 88;
+    var t = '<svg width="' + w + '" height="' + hh + '" viewBox="0 0 120 150" role="img" aria-label="Messbecher">';
+    t += '<defs><clipPath id="c' + kapMl + '_' + fuellMl + '"><path d="M21 12 H99 V139 Q99 145 93 145 H27 Q21 145 21 139 Z"/></clipPath></defs>';
+    t += '<rect x="20" y="' + (140 - h) + '" width="80" height="' + (h + 6) + '" fill="#9AD8F5" clip-path="url(#c' + kapMl + '_' + fuellMl + ')"/>';
+    t += '<path d="M20 10 H100 V140 Q100 146 94 146 H26 Q20 146 20 140 Z" fill="none" stroke="#1d1d1b" stroke-width="2.5"/>';
+    t += '<path d="M100 36 H110 Q115 36 115 41 V88 Q115 93 110 93 H100" fill="none" stroke="#1d1d1b" stroke-width="2.5"/>';
+    for (var i = 1; i <= 10; i++){
+      var y = 140 - 12 * i, lang = (i === 5 || i === 10);
+      t += '<line x1="26" x2="' + (lang ? 44 : 36) + '" y1="' + y + '" y2="' + y + '" stroke="#1d1d1b" stroke-width="' + (lang ? 2 : 1.4) + '"/>';
+    }
+    var oben = kapMl === 1000 ? "1 l" : "100 ml", halb = kapMl === 1000 ? "500 ml" : "50 ml";
+    t += '<text x="48" y="24" font-size="11" font-family="Verdana" fill="#1d1d1b">' + oben + '</text>';
+    t += '<text x="48" y="84" font-size="11" font-family="Verdana" fill="#1d1d1b">' + halb + '</text>';
+    return t + '</svg>';
+  }
+  function bechers(ml){
+    if (ml <= 100) return { html: becherSVG(ml, 100, true), text: "Messbecher bis 1 dl" };
+    if (ml <= 1000) return { html: becherSVG(ml, 1000, true), text: "Messbecher bis 1 l" };
+    var n = Math.ceil(ml / 1000), h = "";
+    for (var i = 0; i < n; i++) h += becherSVG(Math.min(1000, ml - i * 1000), 1000, false);
+    return { html: h, text: n + " Messbecher, je 1 l" };
+  }
+
+  // ---------- Stellenwerttafel ----------
+  function tafel(aufgabe, mitZiel){
+    var st = HM.stellen(aufgabe.ml, aufgabe.von);
+    var h = '<div class="tafelBox"><table class="tafel" aria-label="Stellenwerttafel"><tr>';
+    st.forEach(function(s){
+      h += '<th class="' + (mitZiel && s.einheit === aufgabe.nach ? "ziel" : "") + '" style="background:' + FARBE[s.einheit] + '">' + s.einheit + '</th>';
+    });
+    h += '</tr><tr>';
+    st.forEach(function(s){
+      h += '<td class="' + (s.grau ? "grau" : "") + '" style="background:' + FARBE2[s.einheit] + '">' + s.ziffer + '</td>';
+    });
+    h += '</tr></table>';
+    if (mitZiel){
+      h += '<div class="tafelHinweis">' + (aufgabe.nach === "l"
+        ? 'Nach der <b>l</b>-Spalte kommt das Komma.'
+        : 'Die Zahl hört in der <b>' + aufgabe.nach + '</b>-Spalte auf.') + '</div>';
+    }
+    return h + '</div>';
+  }
+
+  // ---------- Aufgabenseite ----------
+  function baueAufgabe(){
+    var s = zustand, L = s.level, a = HM.aktuelleAufgabe(s);
+    var hilfe = HM.zeigeHilfe(s);
+    var mitBecher = L.b || hilfe, mitTafel = L.v || hilfe;
+
+    var punkte = "";
+    for (var i = 0; i < s.aufgaben.length; i++){
+      punkte += '<span class="' + (i < s.index ? "fertig" : (i === s.index ? "jetzt" : "")) + '"></span>';
+    }
+    var h = '<div class="kopf"><button class="zurueck" id="zurueck">← Levels</button>' +
+            '<span class="info">Level ' + L.nr + ' · Aufgabe ' + (s.index + 1) + ' von ' + s.aufgaben.length + '</span>' +
+            '<span class="punkte" aria-hidden="true">' + punkte + '</span></div>';
+    h += '<div class="haupt">';
+    if (mitBecher){
+      var b = bechers(a.ml);
+      h += '<div class="links" id="becher"><div class="bechers">' + b.html + '</div><div class="becherText">' + b.text + '</div></div>';
+    }
+    h += '<div class="mitte">';
+    if (L.s){
+      var bsp = a.beispiel;
+      h += '<div class="beispiel" id="beispiel">Beispiel: <b>' + HM.zahlText(bsp.wert) + ' ' + bsp.von + ' = ' + HM.zahlText(bsp.loesung) + ' ' + bsp.nach + '</b></div>';
+    }
+    var klasse = "antwort" + (s.eingabe === "" && s.status !== "falsch" ? " leer" : "") +
+                 (s.status === "richtig" ? " richtig" : "") + (s.status === "falsch" ? " falsch leer" : "");
+    h += '<div class="frage"><span id="gegeben">' + HM.zahlText(a.wert) + ' ' + a.von + '</span><span>=</span>' +
+         '<span class="' + klasse + '" id="antwort" aria-live="polite">' + s.eingabe + '</span><span id="zielEinheit">' + a.nach + '</span></div>';
+    if (mitTafel) h += tafel(a, hilfe);
+
+    var meldung = "", mk = "";
+    if (s.status === "richtig"){ mk = "gut"; meldung = '<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M6 16 L12 22 L24 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Richtig!'; }
+    else if (s.status === "falsch" && !hilfe){ mk = "nochnicht"; meldung = "Noch nicht. Versuch es nochmal."; }
+    else if (hilfe){ mk = "hilfe"; meldung = "Schau dir die Hilfe an und versuch es nochmal."; }
+    h += '<div class="meldung ' + mk + (meldung ? "" : " versteckt") + '" id="meldung" role="status">' + meldung + '</div>';
+
+    h += '</div><div class="tasten" id="tasten">';
+    if (s.status === "richtig"){
+      h += '<button class="weiter" id="weiter">Weiter →</button>';
+    } else {
+      ["7","8","9","4","5","6","1","2","3",",","0","weg"].forEach(function(t){
+        var zeichen = t === "weg" ? "⌫ löschen" : t;
+        h += '<button class="taste' + (t === "weg" ? " weg" : "") + '" data-taste="' + t + '"' +
+             (t === "weg" ? ' aria-label="löschen"' : "") + '>' + zeichen + '</button>';
+      });
+      h += '<button class="pruefen" id="pruefen"' + (s.eingabe === "" ? " disabled" : "") + '>Prüfen</button>';
+    }
+    h += '</div></div>';
+    $("aufgabe").innerHTML = h;
+
+    $("zurueck").addEventListener("click", function(){ zeige("start"); });
+    $("aufgabe").querySelectorAll(".taste").forEach(function(btn){
+      btn.addEventListener("click", function(){ zustand = HM.taste(zustand, btn.dataset.taste); baueAufgabe(); });
+    });
+    var p = $("pruefen");
+    if (p) p.addEventListener("click", function(){ zustand = HM.pruefe(zustand); baueAufgabe(); });
+    var w = $("weiter");
+    if (w) w.addEventListener("click", function(){
+      zustand = HM.weiter(zustand);
+      if (zustand.status === "fertig") baueFertig(); else baueAufgabe();
+    });
+  }
+
+  // ---------- Level geschafft ----------
+  function baueFertig(){
+    var L = zustand.level;
+    var naechstes = L.nr < HM.LEVELS.length;
+    $("fertig").innerHTML =
+      '<svg width="90" height="90" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#E3F5E6"/><path d="M8 15.5 L13 20.5 L22 10" fill="none" stroke="#1E7A34" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '<h2>Level ' + L.nr + ' geschafft!</h2>' +
+      (naechstes ? '<button class="grossBtn haupt" id="naechstes">Level ' + (L.nr + 1) + '</button>' : '') +
+      '<button class="grossBtn" id="nochmals">Nochmals üben</button>' +
+      '<button class="grossBtn" id="uebersicht">Alle Levels</button>';
+    zeige("fertig");
+    if (naechstes) $("naechstes").addEventListener("click", function(){ starteLevel(L.nr + 1); });
+    $("nochmals").addEventListener("click", function(){ starteLevel(L.nr); });
+    $("uebersicht").addEventListener("click", function(){ zeige("start"); });
+  }
+
+  baueStart();
+  zeige("start");
+})();
+</script>
+</body>
+</html>
